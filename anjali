@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mallareddy University - Intelligent Campus Information System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #1e3c72 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Authentication Pages Styles */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.95), rgba(42, 82, 152, 0.9));
+            backdrop-filter: blur(10px);
+        }
+
+        .auth-form {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            padding: 50px 40px;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 100%;
+            max-width: 450px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 10;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: slideUp 0.6s ease forwards;
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-form:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 35px 70px rgba(0, 0, 0, 0.3);
+        }
+
+        .auth-form .logo {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .auth-form h2 {
+            text-align: center;
+            color: white;
+            margin-bottom: 35px;
+            font-size: 2.2rem;
+            font-weight: 300;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            color: white;
+            margin-bottom: 10px;
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 18px 20px;
+            border: none;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #1a365d, #2c5282);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(26, 54, 93, 0.3);
+        }
+
+        .auth-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .auth-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .auth-btn:hover::before {
+            left: 100%;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(26, 54, 93, 0.4);
+            background: linear-gradient(135deg, #2c5282, #3182ce);
+        }
+
+        .auth-links {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .auth-links a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid transparent;
+        }
+
+        .auth-links a:hover {
+            color: white;
+            border-bottom-color: white;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+            background: rgba(255, 107, 107, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .success-message {
+            color: #51cf66;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+            background: rgba(81, 207, 102, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(81, 207, 102, 0.3);
+        }
+
+        /* Main App Styles */
+        .main-app {
+            display: none;
+            min-height: 100vh;
+            background: #1a365d;
+            position: relative;
+        }
+
+        .main-app::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #1a365d;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 300;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            margin-top: 5px;
+            font-weight: 400;
+        }
+
+        .nav-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: sticky;
+            top: 94px;
+            z-index: 999;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn {
+            padding: 14px 22px;
+            border: none;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-btn:hover::before {
+            left: 100%;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #1a365d, #2c5282);
+            box-shadow: 0 8px 25px rgba(26, 54, 93, 0.4);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .content-area {
+            padding: 40px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section {
+            display: none;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            padding: 50px 40px;
+            border-radius: 25px;
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section h2 {
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            font-weight: 300;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .section p {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.8;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.15));
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .welcome-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .welcome-card h3 {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 35px 25px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #1a365d, #2c5282);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .stat-card .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .stat-card h3 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .stat-card p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .auth-form {
+                padding: 30px 25px;
+                margin: 10px;
+            }
+
+            .auth-form h2 {
+                font-size: 1.8rem;
+            }
+
+            .header {
+                padding: 20px 15px;
+            }
+
+            .nav-container {
+                padding: 15px 10px;
+                top: 84px;
+            }
+
+            .nav-btn {
+                padding: 12px 18px;
+                font-size: 12px;
+            }
+
+            .content-area {
+                padding: 20px 15px;
+            }
+
+            .section {
+                padding: 30px 20px;
+            }
+
+            .section h2 {
+                font-size: 2rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Hide elements initially */
+        .auth-page {
+            display: block;
+        }
+
+        .auth-page:not(.active) {
+            display: none;
+        }
+
+        /* Loading spinner */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Pages -->
+    <div id="auth-container" class="auth-container">
+        <!-- Login Page -->
+        <div id="login-page" class="auth-page active">
+            <form class="auth-form" id="login-form">
+                <div class="logo">🎓 MALLAREDDY DEEMED TO BE UNIVERSITY</div>
+                <h2>Student Login</h2>
+                <div class="form-group">
+                    <label for="login-username">Student ID / Username</label>
+                    <input type="text" id="login-username" placeholder="Enter your student ID or username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="auth-btn">Login to Dashboard</button>
+                <div id="login-message"></div>
+                <div class="auth-links">
+                    <a href="#" onclick="showPage('signup')">Create New Account</a>
+                    <a href="#" onclick="showPage('forgot')">Forgot Password?</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Signup Page -->
+        <div id="signup-page" class="auth-page">
+            <form class="auth-form" id="signup-form">
+                <div class="logo">🎓 MALLAREDDY DEEMED TO BE UNIVERSITY</div>
+                <h2>Student Registration</h2>
+                <div class="form-group">
+                    <label for="signup-username">Full Name</label>
+                    <input type="text" id="signup-username" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-email">University Email</label>
+                    <input type="email" id="signup-email" placeholder="student@mallareddy.ac.in" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Create Password</label>
+                    <input type="password" id="signup-password" placeholder="Create a secure password" required>
+                </div>
+                <button type="submit" class="auth-btn">Create Account</button>
+                <div id="signup-message"></div>
+                <div class="auth-links">
+                    <a href="#" onclick="showPage('login')">Already have an account? Login</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Forgot Password Page -->
+        <div id="forgot-page" class="auth-page">
+            <form class="auth-form" id="forgot-form">
+                <div class="logo">🎓 MALLAREDDY DEEMED TO BE UNIVERSITY</div>
+                <h2>Reset Password</h2>
+                <div class="form-group">
+                    <label for="forgot-email">University Email</label>
+                    <input type="email" id="forgot-email" placeholder="Enter your university email" required>
+                </div>
+                <button type="submit" class="auth-btn">Send Reset Link</button>
+                <div id="forgot-message"></div>
+                <div class="auth-links">
+                    <a href="#" onclick="showPage('login')">Back to Login</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="main-app">
+        <header class="header">
+            <h1>🎓 MALLAREDDY DEEMED TO BE UNIVERSITY</h1>
+            <div class="subtitle">Intelligent Campus Information System</div>
+        </header>
+
+        <nav class="nav-container">
+            <button class="nav-btn active" onclick="showSection('dashboard')">Dashboard</button>
+            <button class="nav-btn" onclick="showSection('timetable')">Timetable</button>
+            <button class="nav-btn" onclick="showSection('campus-map')">Campus Map</button>
+            <button class="nav-btn" onclick="showSection('bookings')">Bookings</button>
+            <button class="nav-btn" onclick="showSection('dining')">Dining</button>
+            <button class="nav-btn" onclick="showSection('lost-found')">Lost & Found</button>
+            <button class="nav-btn" onclick="showSection('events')">Events</button>
+            <button class="nav-btn" onclick="showSection('ai-assistant')">AI Assistant</button>
+            <button class="nav-btn" onclick="showSection('profile')">Profile</button>
+        </nav>
+
+        <main class="content-area">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="welcome-card">
+                    <h3>Welcome back, <span id="username-display">Student</span>! 🎓</h3>
+                    <p>Your personalized dashboard for Mallareddy University. Access all campus services, track your academic progress, and stay connected with university life.</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="icon">📚</span>
+                        <h3>6</h3>
+                        <p>Classes Today</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="icon">🎉</span>
+                        <h3>4</h3>
+                        <p>Upcoming Events</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="icon">📅</span>
+                        <h3>2</h3>
+                        <p>Pending Bookings</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="icon">🔔</span>
+                        <h3>15</h3>
+                        <p>New Notifications</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="icon">📊</span>
+                        <h3>85%</h3>
+                        <p>Attendance Rate</p>
+                    </div>
+                    <div class="stat-card">
+                        <span class="icon">⭐</span>
+                        <h3>8.5</h3>
+                        <p>CGPA</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Other sections (Timetable, Campus Map, etc.) -->
+            <section id="timetable" class="section">
+                <h2>📅 Academic Timetable</h2>
+                <p>Your weekly class schedule and academic activities.</p>
+                <div class="welcome-card">
+                    <h3>Today's Classes</h3>
+                    <p>Computer Science, Mathematics, Physics Lab, Literature</p>
+                </div>
+            </section>
+
+            <section id="campus-map" class="section">
+                <h2>🗺 Campus Map</h2>
+                <p>Interactive campus navigation system.</p>
+                <div class="welcome-card">
+                    <h3>Campus Navigation</h3>
+                    <p>Find buildings, facilities, and services across the campus.</p>
+                </div>
+            </section>
+
+            <section id="bookings" class="section">
+                <h2>📅 Resource Bookings</h2>
+                <p>Book study rooms, labs, and facilities.</p>
+                <div class="welcome-card">
+                    <h3>Available Resources</h3>
+                    <p>Library rooms, computer labs, sports facilities, auditoriums.</p>
+                </div>
+            </section>
+
+            <section id="dining" class="section">
+                <h2>🍽 Dining Services</h2>
+                <p>Campus dining options and menus.</p>
+                <div class="welcome-card">
+                    <h3>Today's Menu</h3>
+                    <p>Breakfast, Lunch, Dinner options available across campus.</p>
+                </div>
+            </section>
+
+            <section id="lost-found" class="section">
+                <h2>🔍 Lost & Found</h2>
+                <p>Report or search for lost items.</p>
+                <div class="welcome-card">
+                    <h3>Lost Items Center</h3>
+                    <p>Report lost items or check found items database.</p>
+                </div>
+            </section>
+
+            <section id="events" class="section">
+                <h2>🎉 Campus Events</h2>
+                <p>Upcoming events and activities.</p>
+                <div class="welcome-card">
+                    <h3>Upcoming Events</h3>
+                    <p>Tech fest, cultural programs, workshops, and competitions.</p>
+                </div>
+            </section>
+
+            <section id="ai-assistant" class="section">
+                <h2>🤖 AI Assistant</h2>
+                <p>Get help with campus information and services.</p>
+                <div class="welcome-card">
+                    <h3>Campus AI Helper</h3>
+                    <p>Ask questions about campus facilities, schedules, and services.</p>
+                </div>
+            </section>
+
+            <section id="profile" class="section">
+                <h2>👤 Student Profile</h2>
+                <p>Manage your account and preferences.</p>
+                <div class="welcome-card">
+                    <h3>Profile Information</h3>
+                    <p><strong>Name:</strong> <span id="profile-username">Student</span><br>
+                    <strong>Email:</strong> <span id="profile-email">student@mallareddy.ac.in</span></p>
+                </div>
+                <button class="auth-btn" onclick="logout()" style="max-width: 250px; margin: 30px auto 0; display: block;">Logout from System</button>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // API Base URL - Change this to your backend server URL
+        const API_BASE_URL = 'http://localhost:3000/api';
+
+        let currentUser = null;
+
+        // Authentication page switching
+        function showPage(pageId) {
+            const currentPage = document.querySelector('.auth-page.active');
+            const targetPage = document.getElementById(pageId + '-page');
+            
+            if (currentPage) {
+                currentPage.classList.remove('active');
+                currentPage.style.opacity = '0';
+                currentPage.style.transform = 'translateY(-20px)';
+            }
+            
+            setTimeout(() => {
+                targetPage.classList.add('active');
+                targetPage.style.opacity = '0';
+                targetPage.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    targetPage.style.opacity = '1';
+                    targetPage.style.transform = 'translateY(0)';
+                }, 50);
+            }, 150);
+        }
+
+        // Section switching in main app
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            const currentSection = document.querySelector('.section.active');
+            
+            if (currentSection) {
+                currentSection.style.opacity = '0';
+                currentSection.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    currentSection.classList.remove('active');
+                }, 200);
+            }
+
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach(btn => btn.classList.remove('active'));
+
+            setTimeout(() => {
+                const targetSection = document.getElementById(sectionId);
+                targetSection.classList.add('active');
+                
+                setTimeout(() => {
+                    targetSection.style.opacity = '1';
+                    targetSection.style.transform = 'translateY(0)';
+                }, 50);
+            }, 200);
+
+            event.target.classList.add('active');
+        }
+
+        // Utility functions
+        function showMessage(elementId, message, type = 'error') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = <div class="${type}-message">${message}</div>;
+            setTimeout(() => {
+                element.innerHTML = '';
+            }, 5000);
+        }
+
+        function setButtonLoading(button, isLoading, originalText) {
+            if (isLoading) {
+                button.disabled = true;
+                button.innerHTML = <span class="loading"></span> ${originalText}...;
+            } else {
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }
+        }
+
+        // API calls
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                };
+
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+
+                const response = await fetch(${API_BASE_URL}${endpoint}, options);
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                return { success: false, message: 'Network error. Please check if the server is running.' };
+            }
+        }
+
+        // Login form handler
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const submitBtn = this.querySelector('.auth-btn');
+            const originalText = submitBtn.textContent;
+            
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+
+            if (!username || !password) {
+                showMessage('login-message', '🎓 Welcome to Mallareddy University! Login successful.', 'success');
+            } else {
+                showMessage('login-message', result.message || '❌ Login failed. Please try again.');
+            }
+        });
+
+        // Signup form handler
+        document.getElementById('signup-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const submitBtn = this.querySelector('.auth-btn');
+            const originalText = submitBtn.textContent;
+            
+            const username = document.getElementById('signup-username').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value.trim();
+
+            if (!username || !email || !password) {
+                showMessage('signup-message', '⚠ Please fill in all fields.');
+                return;
+            }
+
+            if (!email.includes('@mallareddy.ac.in')) {
+                showMessage('signup-message', '⚠ Please use your university email (@mallareddy.ac.in)');
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('signup-message', '⚠ Password must be at least 6 characters long.');
+                return;
+            }
+
+            setButtonLoading(submitBtn, true, 'Creating Account');
+
+            const result = await apiCall('/signup', 'POST', { username, email, password });
+
+            setButtonLoading(submitBtn, false, originalText);
+
+            if (result.success) {
+                showMessage('signup-message', '✅ Account created successfully! Please login with your credentials.', 'success');
+                setTimeout(() => {
+                    showPage('login');
+                    this.reset();
+                }, 2000);
+            } else {
+                showMessage('signup-message', result.message || '❌ Signup failed. Please try again.');
+            }
+        });
+
+        // Forgot password form handler
+        document.getElementById('forgot-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const submitBtn = this.querySelector('.auth-btn');
+            const originalText = submitBtn.textContent;
+            
+            const email = document.getElementById('forgot-email').value.trim();
+
+            if (!email) {
+                showMessage('forgot-message', '⚠ Please enter your email address.');
+                return;
+            }
+
+            if (!email.includes('@mallareddy.ac.in')) {
+                showMessage('forgot-message', '⚠ Please use your university email (@mallareddy.ac.in)');
+                return;
+            }
+
+            setButtonLoading(submitBtn, true, 'Sending Reset Link');
+
+            const result = await apiCall('/reset-password', 'POST', { email });
+
+            setButtonLoading(submitBtn, false, originalText);
+
+            if (result.success) {
+                showMessage('forgot-message', '📧 Password reset instructions sent to your email!', 'success');
+                setTimeout(() => {
+                    showPage('login');
+                    this.reset();
+                }, 3000);
+            } else {
+                showMessage('forgot-message', result.message || '❌ Reset failed. Please try again.');
+            }
+        });
+
+        // Logout functionality
+        function logout() {
+            if (confirm('🚪 Are you sure you want to logout from Mallareddy University system?')) {
+                currentUser = null;
+                document.getElementById('main-app').style.display = 'none';
+                document.getElementById('auth-container').style.display = 'flex';
+                showPage('login');
+                
+                // Clear form fields
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+                
+                // Reset to dashboard
+                showSection('dashboard');
+                
+                showMessage('login-message', '👋 You have been successfully logged out.', 'success');
+            }
+        }
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if server is running
+            setTimeout(async () => {
+                const healthCheck = await apiCall('/health');
+                if (!healthCheck.success) {
+                    showMessage('login-message', '⚠ Backend server is not running. Please start the Node.js server on port 3000.');
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
